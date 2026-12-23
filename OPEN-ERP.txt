@@ -1,0 +1,15 @@
+NORTHSTAR GLOBAL ERP — ACCOUNTING & INVENTORY INTEGRATION v2.13.1
+
+1. Extract the ZIP.
+2. Open the global-erp-direct folder.
+3. Serve the folder over HTTP: python3 -m http.server 4173
+4. Open http://localhost:4173/index.html in your browser.
+5. Sign in with an authorized Supabase user.
+
+The Supabase project URL and public publishable key are configured in the frontend. Internet is required for Supabase JS and the optional web fonts. Do not enter or share a Supabase service-role key.
+
+After sign-in, the app opens the user's company workspace. The current DANIAL RESTAURANT workspace has one Main Branch, 28 starter ledger accounts and an open FY 2027 period. The branch VAT Emirate, company country code and tax regime still need the owner's confirmation in Companies & Branches.
+
+New in v2.9–v2.13.1: first-company bootstrap, multi-company switching, role and branch access management, full source-document period locks, monthly stock verification, inter-branch transfer creation/receiving, product/category and customer/supplier maintenance, whole-number inventory quantities, and private-schema inventory RPC wrappers.
+
+Read README.md and TEST-RESULTS.txt before production use. Authenticated browser E2E and live hosting deployment remain outstanding. Enable Supabase Auth leaked-password protection in the project dashboard before production use. Review VAT201 and cash-flow classifications with the accountant before statutory filing.

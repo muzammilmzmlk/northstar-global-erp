@@ -1,0 +1,62 @@
+Northstar Global ERP — Accounting integration v2.5
+
+v2.5 additions
+
+1. UAE VAT201 worksheet
+- Added a VAT Emirate field to each branch, restricted to the seven UAE Emirates.
+- Existing unambiguous branch locations were mapped automatically: AJMAN and MAIN LOCATION -> Ajman; SHARJAH -> Sharjah.
+- MAZAYA remains unmapped because its Emirate cannot be inferred safely from its branch name. An owner/admin can map it under Companies & Branches -> Set Emirate.
+- Standard-rated sales at the configured company rate (5% for DANIAL RESTAURANT) are grouped into VAT201 boxes 1a–1g by the branch's VAT Emirate.
+- Standard-rated purchase VAT less purchase-return VAT is calculated for Box 9. Box 9 adjustment fields are available for input tax that is blocked or otherwise not recoverable.
+- Manual period-specific and optional branch-specific VAT201 entries can be recorded for boxes 1a–1g, 2, 3, 4, 5, 6, 7, 9 and 10.
+- Box 8, Box 11, Box 12, Box 13 and Box 14 are calculated from the worksheet values.
+- No-VAT sales, purchases and returns are listed separately for classification review. No VAT is not automatically classified as zero-rated, exempt or out-of-scope.
+- VAT201 manual entries are protected by company finance permissions and branch-level RLS. Database triggers verify that any selected branch belongs to the selected company. Every create/update/delete is also written to the existing accounting_audit_log with old/new values.
+- Manual VAT201 entries are saved by company, tax period, box, optional branch and Emirate; they can be edited/deleted by authorized finance users.
+- Added a full VAT201 CSV export including all box totals, manual entries, No-VAT review totals and VAT ledger reconciliation differences. Box 1 and Box 9 adjustment columns are shown separately and included in Boxes 12 and 13 respectively.
+
+2. IAS 7-oriented indirect cash flow
+- Cash Flow now presents an indirect-method reconciliation rather than only direct cash movement grouping.
+- Calculates profit/loss from posted income and expense ledger activity.
+- Adds back/subtracts accounts mapped as Non-cash (for example depreciation).
+- Calculates working-capital movements from Operating asset and liability accounts.
+- Identifies investing and financing cash flows from the non-cash counterpart lines of vouchers that affect cash/bank accounts.
+- Shows opening cash and cash equivalents, closing cash and cash equivalents, ledger cash movement, unclassified cash movement and reconciliation difference.
+- Cash Flow loads all chart-of-account rows, including inactive accounts with historical ledger activity.
+- Existing account 6400 Depreciation Expense was mapped to Non-cash. Other depreciation/impairment/non-cash accounts must also be classified by the accountant as appropriate.
+- Report pagination was added to ledger and source-document reads to avoid Supabase's default row limit truncating reports.
+
+Database updates applied
+- Added branches.vat_emirate with a seven-Emirate validation constraint and safe auto-mapping for exact known location values.
+- Added vat_return_adjustments with company, period, box, optional branch, Emirate, amount, VAT, adjustment, notes and audit timestamps.
+- Enabled RLS. Read is company-member plus branch-scoped; write/delete is finance-manager plus branch-scoped.
+- Added database triggers for updated_at and to reject a branch that does not belong to the adjustment's company.
+- Mapped depreciation expense account 6400 to cash_flow_category='non_cash' for companies with an account named as depreciation.
+- Reproducible migration: database/migrations/20261215_accounting_vat201_and_indirect_cashflow_v2_5.sql
+
+Important limitations and review items
+- The VAT201 worksheet is not an FTA filing connection and does not submit the return.
+- Purchase/Sales documents still support Standard VAT (5%) or No VAT only. No VAT must not be used as a substitute for zero-rated, exempt, reverse-charge or out-of-scope treatment.
+- Boxes 2–7 and 10 require manual data from source records/customs/FTA systems and accountant review. Box 2 is normally pre-populated by the FTA tourist refund system; any local entry is only a working-paper reference.
+- Box 9 currently assumes VAT on standard-rated purchase documents is recoverable. The FTA permits only recoverable input VAT; users must apply Box 9 adjustments for blocked/non-recoverable input tax and retain valid tax invoice/payment evidence. A future document-level recoverability control is still desirable.
+- Existing posted sales record SAL-add23de6 (2026-12-11) has payment_method="unrecorded". This intentionally bypasses automatic GL posting, so its source VAT AED 166.50 has no corresponding posted GL voucher/output VAT control entry. VAT reconciliation flags the AED 166.50 difference. It was not changed; confirm the actual settlement method (cash, bank, card or credit) before changing it or posting a correction.
+- Standard-rated sales are only allocated to Box 1a–1g when the branch VAT Emirate is mapped. MAZAYA is currently unmapped and must be set by an owner/admin.
+- Sales Return / Credit Note workflow is now implemented in v2.7. Returns must reference an original posted sale; VAT, branch and customer are inherited; returned quantities are capped at the unreturned original quantity; stock is restored at original weighted-average cost; GL reverses sales returns, output VAT, receivable/refund, inventory and COGS; reversal/deletion is admin-only and audited.
+- The indirect cash flow is an IAS 7-oriented management statement, not a fully certified statutory cash-flow statement. Review account mappings, interest/dividends, income tax, restricted cash, cash-equivalent definitions and non-cash investing/financing disclosures with the accountant.
+- No authenticated browser end-to-end test was possible because no authenticated browser session was available in this run. Static validation and database rollback tests do not replace real-user UI testing.
+- Supabase Auth leaked-password protection remains disabled and must be enabled by a project administrator in Auth settings.
+- Seven SECURITY DEFINER inventory RPCs remain callable by authenticated users because the app needs them. Their function bodies were inspected: they use an empty search_path and enforce user/company/branch/admin checks. The Supabase advisor warning is therefore retained for review rather than disabling required app RPCs.
+- No production purchase, sale, return, voucher or stock movement was intentionally edited/deleted during v2.5 work.
+
+## v2.6 Company & Branch Profile Controls
+Company owners/admins can create new company workspaces and edit all available company profile fields. They can create and edit branch name, code, location, VAT Emirate and active status. No new sample details were inserted.
+
+
+## v2.7 Sales Return / Credit Note
+- Added sales_returns and sales_return_lines with row-level read scope, immutable posted documents, audit triggers and restricted direct writes.
+- Added authenticated RPC inventory_post_sales_return and admin-only inventory_delete_sales_return. Both use SECURITY DEFINER with empty search_path and explicit auth/company/branch/admin checks.
+- Sales return inherits original sale branch, customer and VAT rate; validates remaining quantity against original posted sale; restores stock at historical weighted-average cost; posts balanced credit-note GL entries including Sales Returns (4200), Output VAT reversal (2100), refund/receivable, Inventory (1200) and COGS (5000).
+- Sales register now includes Sales Returns / Credit Notes. VAT201 boxes 1a–1g and Output VAT source reconciliation deduct posted sales returns. No-VAT sales returns are listed separately for review.
+- Rollback-only authenticated QA passed for sales return posting, balanced credit note, original cost stock restoration, reversal voucher, and over-return rejection. QA rows and vouchers were rolled back; zero QA data remains.
+- Rollback-only company creation/owner membership, branch creation/edit, and company edit policy test passed. No production company or branch records were added/changed.
+- Live Supabase migration steps applied: sales return workflow v2.7, audit/access hardening v2.7.1, and sales return movement type support v2.7.2.

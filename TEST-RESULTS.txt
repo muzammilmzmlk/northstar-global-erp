@@ -1,0 +1,199 @@
+Northstar Global ERP — Accounting integration v2.5 verification
+
+Static checks
+- src/app.js passes node --check.
+- index.html inline JavaScript is synchronized with src/app.js.
+- index.html inline stylesheet is synchronized with src/style.css.
+- VAT201 report reads are paginated; ledger reads are paginated.
+- ZIP integrity is checked after packaging.
+
+Database checks
+- v2.4 rollback-only tests remain documented: 5% and No VAT purchases/sales, original-invoice VAT inheritance on purchase returns, GL VAT posting, branch validation and cleanup passed.
+- v2.5 branches.vat_emirate column and seven-Emirate check constraint are installed.
+- Existing branch mapping verified: AJMAN -> Ajman; MAIN LOCATION -> Ajman; SHARJAH -> Sharjah; MAZAYA -> unmapped pending owner/admin confirmation.
+- vat_return_adjustments table and RLS policies are installed. Rollback-only insert test succeeded under the company owner role; test row was rolled back.
+- VAT201 adjustment audit trigger tested with rollback-only INSERT, UPDATE and DELETE; exactly three accounting_audit_log events were created inside the test transaction, then all test changes/logs were rolled back.
+- Branch/company validation trigger and updated_at trigger are installed.
+- Account 6400 Depreciation Expense is mapped to non_cash.
+- Security review of the seven authenticated-callable inventory SECURITY DEFINER RPCs found empty search_path and authorization checks (company membership, branch access or company-admin check, depending on action). Anonymous execution was verified false for those RPCs. Authenticated execution remains required for the frontend.
+- Supabase security advisor still reports authenticated-callable SECURITY DEFINER functions; it also reports leaked-password protection disabled. The latter requires a project administrator setting change.
+
+Cash-flow rollback test
+- A rollback-only synthetic ledger scenario was posted through save_accounting_voucher and tested against the final indirect-method calculation.
+- Expected values passed: profit 30.00; non-cash depreciation add-back 10.00; operating working-capital adjustment +2.00; investing cash flow -30.00; financing cash flow +50.00; unclassified cash movement 0.00; ledger cash movement +62.00; indirect-method net cash movement +62.00.
+- All synthetic vouchers were rolled back. Follow-up query found zero retained QA-CF vouchers.
+
+VAT201 worksheet verification
+- Current posted sales data maps to Box 1d (Ajman): net sales AED 3,330.00 and VAT AED 166.50, using the branch's Ajman Emirate mapping and base-currency fallback for older rows without stored base amounts. The VAT201 calculation smoke test passed: Box 12 output tax AED 166.50, Box 13 recoverable input tax AED 0.00, Box 14 net VAT AED 166.50 before any manual entries.
+- Current company has no posted purchase or purchase-return documents in the queried company scope.
+- The existing posted sales record SAL-add23de6 (2026-12-11) has payment_method="unrecorded", which intentionally bypasses automatic GL posting. The VAT reconciliation correctly flags its source VAT AED 166.50 against the Output VAT control account 2100 balance of AED 0.00. The historical transaction was not modified; confirm its actual settlement method before changing it or posting a correction.
+
+Not verified / remaining sign-off
+- Authenticated browser UI end-to-end interactions (requires an authenticated browser session).
+- MAZAYA branch VAT Emirate must be set by the owner/admin.
+- Review the No-VAT document classification, Box 9 recoverability and all manual VAT201 boxes with the accountant before filing.
+- Accountant sign-off on cash-flow classifications and IAS 7 presentation.
+- Supabase Auth leaked-password protection remains disabled; enable in project Auth settings.
+
+No QA transaction data is retained. Existing production transactions are preserved.
+
+## v2.6 Company & Branch create/edit checks
+- JavaScript syntax check passed.
+- Inline script synchronization checked.
+- Database migration applied successfully.
+- Company update RLS policy verified for admin-only updates.
+- Company creation RPC verified as SECURITY DEFINER with empty search_path and EXECUTE granted only to authenticated (not PUBLIC/anon).
+- Branch create/edit uses existing admin-only RLS policies.
+- No company/branch records were inserted or edited as part of this release.
+- Authenticated UI end-to-end test remains pending.
+
+
+v2.7 Sales Return / Credit Note verification
+- Live Supabase migrations v2.7, v2.7.1 and v2.7.2 applied successfully.
+- Authenticated rollback-only QA posted a credit note against the existing posted sales invoice SAL-add23de6: VAT inherited at 5%; one returned item at original selling price; inventory restored at original weighted-average cost AED 300.00 per unit.
+- Verified credit-note GL voucher balanced (total debit equals total credit), including sales returns, output VAT reversal, refund account, inventory and COGS reversal.
+- Verified admin reversal/delete generated the reversal voucher and reversed the stock movement.
+- Verified attempted return quantity above original remaining quantity was rejected.
+- QA transactions rolled back. Follow-up query confirmed zero retained QA sales-return headers, lines, credit-note/reversal vouchers or stock movements.
+- Company create RPC + owner membership, branch create/edit and company admin update policy passed rollback-only authenticated test. No production profile data was changed.
+- VAT201 now nets posted sales returns against the appropriate branch/Emirate Box 1 amounts and output VAT reconciliation; no-VAT sales returns are separately listed for review.
+
+Remaining sign-off
+- Authenticated browser UI end-to-end testing remains unavailable in this environment; static JavaScript/HTML checks and authenticated database RPC tests passed.
+- Existing production sale SAL-add23de6 remains payment_method=unrecorded, with source VAT AED 166.50 versus Output VAT GL AED 0.00. It was not changed because its actual settlement method has not been confirmed.
+- MAZAYA VAT Emirate remains intentionally unmapped until owner/admin supplies the correct Emirate.
+- Accountant review remains required for VAT201 classification/recoverability and IAS 7 cash-flow presentation.
+- Supabase Auth leaked-password protection remains disabled and must be enabled by project administrator.
+- Supabase security advisor currently reports 10 authenticated-callable SECURITY DEFINER RPC warnings. The newly added RPCs were inspected and enforce auth, company/branch checks (and admin check for reversal), use empty search_path, and are not callable by anon.
+
+
+v2.8 Fresh-start onboarding verification (15 Dec 2026)
+- Added a no-company onboarding path after authentication. A signed-in user with no active company membership is presented with a first-company form rather than being signed out with a membership error.
+- Company creation calls the existing `create_company_workspace` RPC; successful creation reloads memberships and enters the new workspace.
+- Database rollback QA invoked `create_company_workspace` using the retained owner account identity, verified an active `owner` membership was created, deleted the QA company, and confirmed zero QA company rows remained.
+- `node --check src/app.js` passed. Inline JavaScript in `index.html` exactly matches `src/app.js`.
+- Full Chromium browser launch was attempted but the runtime blocked local `http://` and `file://` navigation (`ERR_BLOCKED_BY_ADMINISTRATOR`); authenticated UI end-to-end testing is therefore still outstanding.
+- Supabase issues rechecked: leaked-password protection remains disabled; 10 authenticated-callable SECURITY DEFINER function warnings remain. These are not represented as resolved.
+- Fresh-start database verification: company, branch, sales, purchase, stock, voucher, customer/supplier/product/category and audit transaction tables are empty; login profiles and 21 global currency rows are preserved.
+
+
+Northstar ERP v2.9–v2.10 completion checks (23 Dec 2026)
+
+Database migrations
+- v2.9 applied: new company creation now seeds the owner membership, Main Branch, 28 standard accounts (including the fixed GL account codes used by automatic inventory posting), and an open financial period when a start date is supplied.
+- Public company creation RPC now uses an invoker wrapper around a private SECURITY DEFINER helper.
+- Added secure owner/admin member management with registered-email lookup, role validation, branch access assignment, last-owner protection and audit logging.
+- Added source-document closed-period guards for purchases, sales, purchase returns, sales returns, stock transfers and stock counts; voucher date guard remains active.
+- v2.10 applied: stock-count creation snapshot, counted-line save RPC, update policy, closed-period guard and one-count-per-branch/month uniqueness.
+
+Rollback-only database QA
+- New company bootstrap: owner membership, Main Branch, 28 chart accounts and FY period verified.
+- Journal posting: debit/credit balanced; audit INSERT and DELETE verified; closed-period purchase creation rejected.
+- Member management: existing registered account assigned branch_staff role and branch access successfully.
+- Inventory: opening stock, purchase with 5% VAT, sale with 0% VAT, purchase return and sales return posted; generated GL vouchers balanced; stock quantity reconciliation passed.
+- Stock transfer: dispatch and destination branch staff receipt completed; destination stock quantity verified.
+- All QA work was inside explicit transactions and rolled back; no QA company or transaction rows were retained.
+
+Frontend changes
+- Added multi-company workspace switcher.
+- Added user/role and branch-access administration UI.
+- Added stock transfer creation, partial/full receiving and admin reversal controls.
+- Added product/category create, edit, activate/deactivate and safe delete controls.
+- Added customer/supplier create, edit and safe delete controls.
+- Added monthly stock verification UI with count entry and approval.
+
+Remaining external sign-off
+- Authenticated browser E2E is not yet verified in this environment.
+- Supabase Auth leaked-password protection remains disabled and must be enabled by a project administrator in Auth settings.
+- Supabase linter warnings for authenticated-callable SECURITY DEFINER inventory RPCs remain; each RPC has explicit auth/company/branch/admin checks and an empty search_path, but these warnings should be treated as intentional privileged endpoints, not as resolved linter findings.
+- UAE VAT201 classification/recoverability and IAS 7 cash-flow presentation still require accountant review before statutory filing.
+
+
+Northstar ERP v2.11–v2.12 final checks (23 Dec 2026)
+
+Security
+- Moved the nine authenticated-callable SECURITY DEFINER inventory RPC implementations to the private schema and retained public SECURITY INVOKER wrappers for the frontend RPC endpoints.
+- Supabase security advisor now reports zero authenticated-callable SECURITY DEFINER warnings. The only remaining warning is Auth leaked-password protection disabled.
+- Project security, performance and health checks completed; no other warning findings were returned.
+
+Accounting lifecycle QA (rollback-only)
+- Opening balance voucher create, edit and delete passed.
+- Audit INSERT, UPDATE and DELETE records verified.
+- Closed-period journal edit and delete attempts were rejected.
+- Closed-period purchase, sales, purchase-return, sales-return, stock-transfer and stock-count changes were rejected; stock-count line edits in closed periods were also rejected.
+- Balanced debit/credit totals verified on generated accounting vouchers.
+
+Inventory QA (rollback-only)
+- Purchase with 5% VAT, sale with 0% VAT, purchase return inheriting original purchase VAT, and sales return posting passed.
+- Stock transfer dispatch and destination branch staff receiving passed through the new public INVOKER wrappers.
+- Stock count snapshot, counted-quantity save, difference value, approval and GL adjustment passed.
+- Decimal purchase and transfer quantities were rejected; whole-number quantities passed.
+- All QA transactions were rolled back. The only company left in the database is the owner's active workspace; no QA transaction, product, branch or company data was retained.
+
+Frontend checks
+- `node --check src/app.js` passed.
+- `index.html` inline application script matches `src/app.js` exactly.
+- `index.html` primary inline stylesheet matches `src/style.css` exactly.
+- Navigation entries and their page handlers were checked for coverage; no duplicate function declarations remain.
+- A browser E2E attempt was blocked by the environment (`ERR_BLOCKED_BY_ADMINISTRATOR` for local HTTP navigation); this is not recorded as a passed browser test.
+
+Current workspace initialization
+- DANIAL RESTAURANT: 1 active owner, 1 Main Branch, 28 starter ledger accounts and 1 open FY 2027 period.
+- No purchases, sales, vouchers, stock movements, transfers or stock counts exist in the new workspace.
+- Country code, tax regime and Main Branch VAT Emirate remain unconfigured pending owner confirmation.
+
+External sign-off still required
+- Enable Supabase Auth leaked-password protection in the project dashboard (Authentication → Settings → Password Security).
+- Connect the intended GitHub/hosting repository to enable live website deployment; no repositories are currently connected.
+- Complete authenticated browser E2E in a normal browser session.
+- Review VAT201 Emirate mapping, input-tax recoverability and IAS 7 cash-flow classifications with the accountant before statutory filing.
+
+- Report reconciliation QA: trial-balance totals, profit/loss, cash movement and balance-sheet equation including current earnings reconciled in a rollback-only synthetic ledger scenario.
+
+
+V2.13.1 CURRENCY AND UNIT UPDATE (23 Dec 2026)
+- Added inventory_units company-scoped master table with RLS and 32 standard unit definitions.
+- Added company-insert trigger to seed units automatically for newly created companies.
+- Seeded existing DANIAL RESTAURANT with 32 active standard units; preserved products and stock data (currently zero products).
+- Currencies & Rates now renders the 21 active accounting_currencies master rows and uses currency selectors for exchange-rate entry.
+- Company onboarding and company profile edit forms now select from the complete supported currency list.
+- Rollback-only QA verified a new company receives 32 active units and can create/update a custom unit; verified 21 active currencies and INR symbol metadata.
+- Node syntax checks passed for src/app.js and the inline script in index.html.
+- No sample exchange rates or inventory products were created.
+
+Northstar ERP v2.13.2 QA hardening (23 Dec 2026)
+- Fixed local date defaults: now uses the browser's local date, not UTC. Verified under TZ=Asia/Dubai.
+- Fixed common-data bootstrap error handling: failures loading Chart of Accounts, branches or currencies now surface as errors instead of silently becoming empty arrays. Workspace switching restores the previous workspace if the next workspace fails to load.
+- `node --check src/app.js`: PASS.
+- Inline `index.html` JavaScript and stylesheet synchronisation: PASS.
+- HTML parser smoke test: PASS.
+- Authenticated Supabase RLS smoke test as retained owner: PASS (1 active membership, 1 visible company, 21 active currencies, 32 active inventory units).
+- Rollback-only balanced journal RPC create/post/delete smoke test completed; QA rows were rolled back and no test voucher, voucher lines or linked audit rows remained.
+- Public tables RLS review: all public base tables checked were RLS-enabled.
+- Inventory unit RLS policies reviewed: company members can read; only company admins can create/update/deactivate custom units; system units are protected.
+- Added eight missing foreign-key indexes in migration `northstar_add_missing_fk_indexes_v2_13_2`; re-ran Supabase advisor and confirmed unindexed-foreign-key findings are cleared. Unused-index informational findings remain and were not removed without workload evidence. Leaked-password protection remains the only warning.
+- Authenticated browser E2E remains NOT VERIFIED: headless Chromium did not complete local page navigation in this environment. Live deployment remains NOT PERFORMED.
+- No production business data was changed by QA.
+
+Northstar ERP v2.13.2 additional inventory-cost QA (23 Dec 2026)
+
+- Investigated the prior synthetic sale/COGS failure. The weighted-average cost function uses stock-movement timestamps to select movements preceding the sale. The earlier synthetic scenario placed multiple document operations in one database transaction, so PostgreSQL's transaction-stable `now()` gave those movements the same timestamp; this is a test-harness sequencing limitation and not representative of separate user document submissions.
+- Re-ran rollback-only sale posting with an explicitly ordered opening-stock movement (10 units at AED 10). Sale of 2 units generated COGS debit AED 20 and inventory credit AED 20. PASS.
+- Re-ran rollback-only weighted-average costing with opening stock 10 units at AED 10 plus a later purchase of 10 units at AED 20. Expected weighted average AED 15; sale of 2 units generated COGS debit AED 30, inventory credit AED 30 and closing quantity 18. PASS.
+- Both tests used the authenticated retained owner context and explicit transaction rollback. Follow-up production counts: 1 company, 1 branch, 0 vouchers, 0 voucher lines, 0 products, 0 purchases, 0 sales and 0 stock movements. No QA rows remain.
+
+Latest Supabase advisor recheck
+- Security: one warning remains, `auth_leaked_password_protection` (project Auth setting; requires administrator action).
+- Performance: no unindexed-foreign-key findings. Informational findings include 57 unused indexes on an empty/new workload and 32 no-primary-key findings on retained `private_reset_backup` archive tables. Archive tables were not altered or dropped.
+- Health: no findings.
+- The remaining external browser E2E and live deployment limitations are unchanged.
+
+
+Northstar ERP v2.13.2 browser smoke follow-up (23 Dec 2026)
+
+- Added reproducible `tests/browser-smoke.py` using Playwright + Chromium and a stub Supabase client.
+- Browser smoke passed: sign-in screen render, sign-up/sign-in toggle, minimum password-length client validation, sign-in error recovery (button re-enabled), mobile login-card visibility at 390px width, and no uncaught page errors.
+- This is an unauthenticated entry-flow smoke test only. Supabase was stubbed; it does not verify authenticated company onboarding, page navigation, database reads/writes, role/branch access or report rendering.
+- Direct navigation to local HTTP remains blocked by this runtime's browser policy, so the test uses browser `set_content` with the actual index.html and a test-only localStorage shim.
+- Live Supabase permission inspection: inventory privileged implementations remain in `private`; public frontend wrappers are SECURITY INVOKER and authenticated-only; private implementation EXECUTE is not granted to anon. Trigger functions' EXECUTE metadata is not an exposed RPC surface.
+- No application business code or production business data was changed by this follow-up.

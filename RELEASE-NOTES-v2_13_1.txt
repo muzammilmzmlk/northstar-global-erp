@@ -1,0 +1,26 @@
+NORTHSTAR GLOBAL ERP — v2.13.1
+
+CURRENCY VISIBILITY
+- Currencies & Rates now displays all 21 active supported currencies with code, name, symbol and decimal places.
+- Add Exchange Rate uses currency dropdowns instead of free-text currency codes.
+- Company create/edit forms use the full supported currency list for both transaction and base currency.
+- Settings shows both company currency and base currency.
+
+INVENTORY UNITS
+- Added a company-scoped inventory unit master with 32 standard units.
+- Includes count, weight, volume, length and packaging units such as PCS, EA, KG, G, L, ML, BOX, PACK, CTN, CASE, DOZEN, BOTTLE, CAN, JAR, TIN, TUB, BAG, SACK, TRAY, ROLL, BUNCH, BUNDLE and SERVING.
+- New companies receive the standard unit list automatically.
+- Product create/edit uses an inventory-unit dropdown rather than free-text entry.
+- Owner/Admin can add company-specific units; existing units can be edited/deactivated where permitted.
+- Existing product unit values and all existing inventory/transaction data are preserved.
+
+DATABASE
+- New inventory_units table with company-scoped RLS.
+- System units cannot be edited/deleted through client policies.
+- Currency master is the existing accounting_currencies table; no currency master data was replaced.
+
+TESTING
+- JS syntax checks passed for src/app.js and the inline index.html application script.
+- Rollback-only QA passed for new-company seeding (32 units), custom-unit create/update, and 21-currency master availability.
+- Live company currently has 32 active units, 21 active currencies, zero products, and zero exchange-rate records. No exchange rates were fabricated.
+- Authenticated browser E2E remains pending.

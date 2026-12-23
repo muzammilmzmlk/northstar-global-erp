@@ -1,0 +1,7 @@
+v1.9 – Global readable typography
+
+The existing ERP design, colors, layout, navigation structure, and dashboard styling are retained.
+Normal text throughout the application has been increased to approximately the sign-in form label size (16px): sidebar navigation, labels, table details, values, captions, notices, buttons, modal fields, and supporting text.
+Page headings and key numeric figures retain their larger visual hierarchy.
+
+This is a CSS typography-only update; no database, authentication, or business logic was changed.

@@ -1,0 +1,36 @@
+Northstar Global ERP — v2.12
+Release date: 23 December 2026
+
+Accounting
+- Journal create/edit/delete continues to post immediately through the audited accounting RPC workflow.
+- Opening balances, payment, receipt, contra, credit note and debit note voucher types are available.
+- Closed financial periods block journal voucher and operational source-document changes.
+- Balance Sheet includes current/accumulated earnings in equity and defaults to an as-of date of today.
+- Reports default to the configured financial year-to-date (or current calendar year when the configured financial year starts in the future).
+
+Company and security
+- New company bootstrap creates owner membership, Main Branch, 28 starter ledger accounts and an initial open financial period.
+- Multi-company workspace switching is available.
+- Owner/admin member management supports registered email, role, active status and branch access; the last active owner cannot be removed.
+- Nine privileged inventory RPC implementations are moved to the private schema; public RPC endpoints are SECURITY INVOKER wrappers.
+- Supabase security advisor reports zero authenticated-callable SECURITY DEFINER warnings.
+
+Inventory
+- Product and category create/edit/activate/deactivate/safe-delete controls.
+- Customer and supplier create/edit/safe-delete controls.
+- Inter-branch transfer creation, partial/full receiving and admin reversal.
+- Monthly stock verification snapshot, counted quantities, difference valuation, approval and GL adjustment.
+- Whole-number quantity enforcement in the frontend and database.
+
+Database QA
+- Rollback-only QA passed for company bootstrap, journal create/edit/delete, audit actions, closed-period locks, purchase/sales/returns, VAT 5% and No-VAT 0%, stock transfer/receiving, stock count approval and GL balancing.
+- Decimal purchase and transfer quantities were rejected; whole-number quantities passed.
+- Report reconciliation QA passed for trial-balance totals, profit/loss, cash movement and balance-sheet equation including current earnings.
+- All QA data was rolled back. The user's live workspace retains no QA transactions.
+
+Known external sign-off
+- Supabase Auth leaked-password protection remains disabled and must be enabled by a project administrator.
+- Authenticated browser E2E could not run because this execution environment blocks local browser navigation.
+- No GitHub repositories are connected, so live website deployment was not performed.
+- Company country code, tax regime and Main Branch VAT Emirate need owner confirmation.
+- VAT201 classification/recoverability and IAS 7 presentation require accountant review before statutory filing.

@@ -1,0 +1,38 @@
+Northstar Global ERP v2.13.2 — QA hardening patch
+Date: 23 December 2026
+
+Fixes
+- Date defaults now use the browser's local calendar date rather than UTC. This prevents date inputs from showing the previous day for users in time zones ahead of UTC (including UAE, UTC+4) during the early local morning.
+- Shared workspace bootstrap now checks all three common-data queries (Chart of Accounts, active branches and active currencies) and surfaces a query error instead of silently replacing a failed result with an empty list. This avoids misleading empty selectors/reports when a permission or connection issue occurs.
+- Workspace switching now restores the previous company and selection if the next workspace fails to load, rather than leaving the UI and active company state out of sync.
+
+Compatibility
+- Applied additive migration `northstar_add_missing_fk_indexes_v2_13_2` to add eight missing foreign-key indexes identified by the Supabase advisor.
+- No production business records were changed.
+- No company, branch, voucher, purchase, sales, product, stock, or exchange-rate rows were added.
+- Existing v2.13.1 currency and inventory-unit behaviour is retained.
+
+Verification
+- Node syntax check passed.
+- Inline JavaScript and CSS synchronisation passed.
+- HTML parser smoke test passed.
+- UAE local-date helper test passed under TZ=Asia/Dubai.
+- Authenticated Supabase RLS smoke test passed for the retained owner: one active membership, one visible company, 21 active currencies and 32 active inventory units.
+- Rollback-only balanced journal create/post/delete RPC smoke test completed; no QA voucher, lines or audit rows remained after rollback.
+- Supabase advisor no longer reports unindexed foreign keys after the eight indexes were added. It still reports unused-index information (expected on currently empty/new tables) and leaked-password protection disabled. This release does not change Supabase Auth project settings.
+
+Outstanding
+- Full authenticated browser end-to-end testing remains blocked in this execution environment; Chromium did not complete local page navigation. No user credentials or authenticated browser session were available.
+- Supabase Auth leaked-password protection must be enabled by a project administrator in Authentication → Settings → Password Security.
+- Live website deployment is not performed by this release.
+- Accountant sign-off remains required for statutory VAT and cash-flow classifications.
+
+Additional QA follow-up (23 Dec 2026)
+- Re-tested sale COGS and weighted-average inventory valuation in rollback-only authenticated database scenarios. Opening stock 10 × AED 10; sale 2 generated AED 20 COGS. Mixed-cost scenario (10 × AED 10 opening + 10 × AED 20 purchase) produced AED 15 weighted average; sale 2 generated AED 30 COGS and left 18 units. Both passed.
+- The previously observed synthetic COGS error was traced to multiple document operations sharing PostgreSQL's transaction timestamp inside one test transaction. The ordered scenarios above passed; this does not establish browser E2E coverage.
+- Latest advisor: no unindexed-FK findings; no health findings. One security warning remains for disabled leaked-password protection. Performance INFO findings remain for unused indexes on a new/empty workload and missing primary keys in the retained private_reset_backup archive schema; archive tables were left unchanged.
+
+
+Additional QA follow-up (23 Dec 2026)
+- Added a repeatable Playwright browser smoke test for the sign-in/sign-up entry flow, client-side password validation, authentication error recovery and mobile login visibility.
+- This does not replace authenticated ERP browser E2E testing. Supabase is stubbed for this smoke test.

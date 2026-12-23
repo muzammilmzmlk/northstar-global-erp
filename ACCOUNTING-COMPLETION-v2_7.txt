@@ -1,0 +1,12 @@
+NORTHSTAR GLOBAL ERP — ACCOUNTING v2.7
+
+Sales Return / Credit Note workflow implemented and deployed to the connected Supabase project.
+VAT201 deducts posted sales returns from Box 1a–1g and output VAT reconciliation.
+Company and Branch create/edit workflows verified by rollback-only authenticated database test.
+Sales return posting, balanced GL, original-cost inventory restoration, admin reversal and over-return validation verified with rollback-only authenticated database tests.
+No QA records remain. No production invoice, return, voucher, stock movement, company or branch record was changed during these tests.
+
+Open sign-off items: real authenticated browser UI test; settlement method confirmation for historical sale SAL-add23de6; MAZAYA VAT Emirate mapping; accountant review of VAT201 and cash-flow presentation; enable Supabase leaked-password protection.
+
+
+v2.8 frontend onboarding update: no-membership sign-in now opens a first-company setup screen; the existing owner-only company creation RPC is used. See README.md and TEST-RESULTS.txt.
