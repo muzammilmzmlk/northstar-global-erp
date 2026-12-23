@@ -1,0 +1,36 @@
+Northstar Global ERP — Live Supabase migration index
+Project: jirhhxrxjylsumhmkerj
+Project region: ap-south-1
+
+Historical foundation and Accounting migrations through v2.7.2 are recorded in the connected Supabase project migration history. The latest completion migrations applied on 23 Dec 2026 are:
+
+20261223104829 northstar_completion_v2_9
+- First company setup: owner membership, Main Branch, 28 standard ledger accounts and first open financial year when configured.
+- Private SECURITY DEFINER helper with a public SECURITY INVOKER company-creation wrapper.
+- Secure company member/role/branch-access management with last-owner protection and audit history.
+- Closed-period source document guards for purchases, sales, purchase returns, sales returns, stock transfers and stock counts.
+
+20261223105149 northstar_member_role_validation_v2_9_1
+- Explicit null checks for actor role and requested member role.
+
+20261223105235 northstar_stock_verification_v2_10
+- Unique monthly branch count.
+- Stock count snapshot and counted-line save RPCs.
+- Draft-only line update policy, audit entries and closed-period line guard.
+
+20261223105532 northstar_private_inventory_rpc_wrappers_v2_11
+- Moved nine authenticated-callable privileged inventory RPC implementations to private schema.
+- Kept public SECURITY INVOKER wrappers for frontend compatibility.
+- Supabase security linter warnings for those nine functions cleared.
+
+20261223105802 northstar_whole_inventory_quantities_v2_12
+- Enforced whole-number quantities on purchase, sale, purchase return, sales return, stock transfer, stock movement and stock-count line writes.
+
+Current security status:
+- Zero authenticated-callable SECURITY DEFINER function warnings.
+- One remaining Auth warning: leaked-password protection disabled; enable manually in Supabase Dashboard → Authentication → Settings → Password Security.
+
+Current workspace state:
+- DANIAL RESTAURANT has one active owner, one Main Branch, 28 standard ledger accounts and one open FY 2027 period.
+- Business transaction tables remain empty in the fresh workspace.
+- No QA rows were retained; all QA runs were rolled back.

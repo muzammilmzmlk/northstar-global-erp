@@ -1,0 +1,11 @@
+Live Supabase project: jirhhxrxjylsumhmkerj
+Applied 23 Dec 2026:
+- northstar_currency_display_and_inventory_units_v2_13
+- northstar_additional_inventory_units_v2_13_1
+
+The migrations add a company-scoped inventory unit master, standard unit seeding for new companies, company-admin custom unit management, and UI-visible currency master records/exchange-rate selectors. The currency master itself was already present in public.accounting_currencies (21 active rows); this frontend update makes it visible and selectable.
+
+v2.13.2 live migration:
+- northstar_add_missing_fk_indexes_v2_13_2
+- Adds eight missing foreign-key indexes on accounting audit, sales return, sales return lines and VAT return adjustments tables.
+- Supabase advisor no longer reports unindexed foreign-key warnings after applying this migration.

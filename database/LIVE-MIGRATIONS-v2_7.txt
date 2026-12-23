@@ -1,0 +1,8 @@
+Connected Supabase project: jirhhxrxjylsumhmkerj
+
+Live migration history entries applied on 2026-12-15 (UTC):
+- 20261215131838 sales_return_credit_note_workflow_v2_7
+- 20261215131951 sales_return_audit_and_access_hardening_v2_7_1
+- 20261215132011 allow_sales_return_stock_movement_v2_7_2
+
+These migrations create sales_returns and sales_return_lines; enforce RLS and restricted direct writes; add audit and immutability triggers; add authenticated posting and admin reversal RPCs; and permit the sales_return stock movement type. The live project migration history is authoritative. This file is an index, not executable SQL. Do not attempt to replay it.
