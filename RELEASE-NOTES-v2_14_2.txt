@@ -1,0 +1,10 @@
+Northstar Global ERP v2.14.2
+
+Product edit form consistency:
+- Edit Product now uses the same branch-by-branch table layout as Create Product.
+- Each active branch row displays its current stock quantity in the same quantity input visual style.
+- Product name, category, inventory unit, sales unit amount and purchase unit amount remain editable.
+- Branch stock quantities are intentionally read-only in Product Edit. Changing stock directly from a product master form would bypass stock-count approvals, inventory movement history, period controls and accounting. Use Stock Count to record physical stock changes.
+- Source and standalone HTML product forms synchronized.
+
+No database schema or stock records changed.
