@@ -77,3 +77,5 @@ table{font-size:15px}th{font-size:12px;padding:14px 13px}td{padding:15px 13px}
 .opening-branch-row{margin:0!important;border-top:1px solid #edf0f4;font-size:13px;color:#34435a}
 .opening-branch-row input{width:100%;min-width:0;margin:0!important;padding:8px 10px!important}
 @media(max-width:620px){.opening-branch-head,.opening-branch-row{grid-template-columns:minmax(0,1fr) minmax(110px,.8fr);gap:8px;padding:8px}.opening-branch-row{font-size:12px}}
+
+.product-form-grid .opening-branch-grid{grid-column:1/-1}
