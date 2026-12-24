@@ -1,0 +1,31 @@
+Northstar Global ERP v2.13.4 — Company profile completion
+Date: 24 December 2026
+
+User-facing improvements
+- Company onboarding now captures legal company name, VAT Registration Number (TRN), trade licence number, phone, email, website, registered address, city and postal code.
+- Existing company profile create/edit form now supports the same fields.
+- Company register now displays legal name and VAT TRN.
+- Existing company setup fields (country, currency, base currency, VAT percentage, tax regime and financial year start) remain available.
+- Fields are optional so companies in different countries can store the details relevant to their jurisdiction.
+
+Database
+- Applied additive migration add_company_legal_tax_contact_profile_fields_v2_13_4.
+- Added companies columns: legal_name, trn, trade_license_number, phone, email, website, address, city, postal_code.
+- No existing company profile or business transaction data was changed by the migration.
+
+Verification
+- Supabase migration succeeded.
+- Read-only schema verification confirmed all nine new columns.
+- JavaScript syntax compilation passed for src/app.js and the inline application script in index.html.
+- index.html inline application script matches src/app.js exactly.
+- Package version is 2.13.4.
+- Supabase Security Advisor still reports one warning: leaked-password protection disabled. This requires a project administrator to enable in Authentication > Settings > Password Security.
+
+Not yet verified
+- Full authenticated browser E2E and separate role/branch sessions.
+- Real populated accounting/inventory workflow tests.
+- Live website deployment and visual browser verification.
+- Invoice/print template presentation of the new company identity fields (this patch adds profile storage and management, not document template redesign).
+- Accountant sign-off for VAT201 and IAS 7 classifications.
+
+No company details were guessed or altered. Existing owner-managed company data remains under the owner's control.
