@@ -1,7 +1,7 @@
 {
   "name": "northstar-global-accounting-inventory-erp-frontend",
   "private": true,
-  "version": "2.14.0",
+  "version": "2.14.1",
   "description": "Supabase-backed global accounting and inventory ERP with company onboarding, role and branch access administration, VAT201, audit controls, stock verification, multi-currency master and inventory unit management",
   "scripts": {
     "serve": "python3 -m http.server 4173",
