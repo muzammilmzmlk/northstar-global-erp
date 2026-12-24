@@ -89,3 +89,11 @@ table{font-size:15px}th{font-size:12px;padding:14px 13px}td{padding:15px 13px}
 .inventory-filter{display:flex;align-items:center;gap:10px;margin:12px 0;font-size:13px;font-weight:600}
 .inventory-filter select{min-width:190px;padding:9px 12px;border:1px solid #dfe5ee;border-radius:8px;background:#fff}
 @media(max-width:620px){.inventory-filter{align-items:stretch;flex-direction:column}.inventory-filter select{width:100%}}
+
+
+.inventory-section-tabs{display:flex;align-items:center;gap:8px;margin:0 0 16px;padding:5px;border:1px solid #e3e9f1;border-radius:11px;background:#fff;width:max-content;max-width:100%}
+.inventory-section-tabs button{display:inline-flex;align-items:center;gap:8px;border:0;border-radius:8px;padding:10px 16px;background:transparent;color:#65748a;font:600 13px inherit;cursor:pointer}
+.inventory-section-tabs button.active{background:#eaf1ff;color:#245fca}
+.inventory-section-tabs button span{display:inline-grid;place-items:center;min-width:21px;height:21px;padding:0 6px;border-radius:20px;background:#edf1f6;color:#65748a;font-size:11px}
+.inventory-section-tabs button.active span{background:#d7e5ff;color:#245fca}
+@media(max-width:560px){.inventory-section-tabs{width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.inventory-section-tabs button{justify-content:center;padding:10px 6px}}
