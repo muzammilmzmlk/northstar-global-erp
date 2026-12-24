@@ -99,3 +99,11 @@ Authenticated browser end-to-end testing could not be run because the execution 
 ### Browser smoke test (v2.13.2)
 
 A lightweight unauthenticated browser smoke test is available at `tests/browser-smoke.py`. It requires Python Playwright and Chromium at `/usr/bin/chromium` in the current test environment. Run it with `npm run test:browser-smoke`. The test stubs Supabase and checks the sign-in/sign-up entry flow only; it is not authenticated end-to-end coverage of ERP modules.
+
+
+## v2.13.4 — Company legal and tax profile
+- Company onboarding and company create/edit now capture legal company name, VAT Registration Number (TRN), trade licence number, phone, email, website, registered address, city and postal code.
+- Company register displays legal name and VAT TRN.
+- Additive database migration: `database/migrations/20261224_add_company_legal_tax_contact_profile_fields_v2_13_4.sql`.
+- Fields are optional and intended to be completed by the company owner/admin. No company details are auto-filled or guessed.
+- See `RELEASE-NOTES-v2_13_4.txt` and `QA-STATUS-v2_13_4.txt`.
