@@ -62,6 +62,25 @@ table{font-size:15px}th{font-size:13px}td{font-size:15px}.pill{font-size:13px}.m
 .error{font-size:14px}
 /* Preserve hierarchy for page and report titles, plus key numeric figures. */
 .pagehead h1{font-size:30px}.stat strong{font-size:23px}.report-total{font-size:28px}
+
+
+/* Product create/edit modal: keep the complete form visible without an inner scroll area. */
+.modalback:has(.product-modal){padding:12px;overflow:auto}
+.modal.product-modal{width:min(760px,calc(100vw - 32px));max-height:none;height:auto;overflow:visible;padding:22px 24px}
+.product-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 18px;align-items:start}
+.product-form-grid>label{margin:7px 0;font-size:14px}
+.product-form-grid>label input,.product-form-grid>label select{padding:10px 12px;margin-top:5px}
+.product-form-grid .product-name-field,.product-form-grid .product-notice,.product-form-grid .product-stock-summary{grid-column:1/-1}
+.product-notice{margin:8px 0 2px}
+.product-stock-summary{border:1px solid #e4eaf2;border-radius:9px;padding:12px 14px;margin-top:8px}
+.product-stock-summary>strong{display:block;font-size:13px;margin-bottom:9px;color:#26364f}
+.product-stock-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.product-stock-grid>div{display:flex;justify-content:space-between;gap:8px;padding:8px 10px;background:#f6f8fb;border-radius:7px;font-size:12px}
+.product-stock-grid b{font-variant-numeric:tabular-nums}
+.product-stock-summary small{display:block;color:#8793a5;font-size:11px;margin-top:8px}
+.modal.product-modal .modalactions{margin-top:14px}
+@media(max-width:620px){.modal.product-modal{width:100%;padding:17px}.product-form-grid{grid-template-columns:1fr;gap:0}.product-form-grid .product-name-field,.product-form-grid .product-notice,.product-form-grid .product-stock-summary{grid-column:1}.product-stock-grid{grid-template-columns:1fr 1fr}}
+@media(max-height:720px){.modalback:has(.product-modal){align-items:start}.modal.product-modal{padding:14px 18px}.product-form-grid>label{margin:4px 0}.product-form-grid>label input,.product-form-grid>label select{padding:8px 10px}.modal.product-modal .modalactions{margin-top:8px}}
 </style>
 </head><body><div id="root"><div class="boot">NORTHSTAR ERP <span>Loading workspace…</span></div></div>
 <script>
