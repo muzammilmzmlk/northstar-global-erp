@@ -1,0 +1,25 @@
+# Northstar ERP — local-only Supabase configuration.
+# This file contains no credentials and does not connect to production by itself.
+project_id = "northstar-global-erp"
+
+[api]
+enabled = true
+schemas = ["public", "graphql_public"]
+extra_search_path = ["public", "extensions"]
+max_rows = 1000
+
+[db]
+major_version = 17
+
+[studio]
+enabled = true
+
+[auth]
+enabled = true
+site_url = "http://127.0.0.1:4173"
+additional_redirect_urls = ["http://localhost:4173", "http://127.0.0.1:4173"]
+enable_signup = true
+
+[auth.email]
+enable_signup = true
+enable_confirmations = false
