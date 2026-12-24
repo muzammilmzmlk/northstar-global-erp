@@ -1,0 +1,10 @@
+Northstar Global ERP v2.13.6
+
+UI consistency fix:
+- Numeric table headings now align to the right, matching their amount, VAT, adjustment, debit, credit, balance, price, quantity, value, cost and count columns.
+- Applied centrally in the shared table renderer so the alignment is consistent across ERP modules that use the shared renderer.
+- Text columns remain left-aligned; existing numeric cell formatting is preserved.
+
+Scope note:
+- This is a frontend presentation fix. No database schema, records, permissions, or accounting calculations were changed.
+- Visual verification in a live authenticated browser has not been performed in this environment.
