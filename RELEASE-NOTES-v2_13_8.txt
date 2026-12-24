@@ -1,0 +1,13 @@
+Northstar Global ERP v2.13.8
+
+Global table alignment audit and fix:
+- Audited the frontend for literal table markup: ERP data tables are rendered through the shared table() helper.
+- Numeric column headings and their corresponding body cells are now right-aligned consistently, using tabular numerals.
+- Covers amount, VAT, adjustment, debit, credit, balance, total, price, rate, quantity, value, cost, count, difference, percentage, decimal places and item-count columns.
+- Text, status, action and description columns remain left-aligned.
+- Empty-state cells and cells spanning multiple columns are preserved.
+- Updated both src/app.js and the standalone index.html so hosted and downloaded versions use the same renderer.
+
+No accounting calculations, database schema, or business records were changed.
+
+Verification: source-level table inventory found one literal table generator and 33 calls to the shared table helper in src/app.js. Browser visual regression across every authenticated page is not available in this environment and must be confirmed in the user's browser.
