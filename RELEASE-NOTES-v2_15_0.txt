@@ -1,0 +1,18 @@
+Northstar Global ERP v2.15.0
+
+Product edit branch stock:
+- Product edit now allows company admins to set the on-hand quantity for each active branch.
+- Saves use a controlled stock-count adjustment workflow: a count snapshot is created for each branch, all products are marked counted at their current quantities except the selected product, and the standard approval routine posts the stock difference and accounting journal.
+- Multi-branch edits execute inside one database transaction; a failure on any branch rolls back all changes.
+- Requires company admin and branch access; non-admins cannot call the RPC.
+- Quantities must be non-negative whole numbers.
+
+Inventory page:
+- Added branch filter (All branches or one active branch).
+- Added per-branch stock quantity columns and a total quantity column.
+- Added branch stock summary cards and combined all-branches total.
+- Stock figures are summed from stock_movements.
+
+Database migration: add_admin_product_branch_stock_editor_v2_15_0 applied successfully.
+Standalone HTML and source app synchronized.
+Source syntax checks passed. Full authenticated browser regression and multi-branch transaction test remain to be run.
