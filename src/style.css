@@ -79,3 +79,13 @@ table{font-size:15px}th{font-size:12px;padding:14px 13px}td{padding:15px 13px}
 @media(max-width:620px){.opening-branch-head,.opening-branch-row{grid-template-columns:minmax(0,1fr) minmax(110px,.8fr);gap:8px;padding:8px}.opening-branch-row{font-size:12px}}
 
 .product-form-grid .opening-branch-grid{grid-column:1/-1}
+
+
+.inventory-stock-summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:4px 0 14px}
+.inventory-stock-card{display:flex;flex-direction:column;gap:7px;border:1px solid #e5eaf1;border-radius:9px;padding:12px 14px;background:#fff}
+.inventory-stock-card span{font-size:11px;font-weight:700;letter-spacing:.04em;color:#8591a2;text-transform:uppercase}
+.inventory-stock-card strong{font-size:20px;font-variant-numeric:tabular-nums;color:#1d2d46}
+.inventory-stock-card.total{background:#f0f5ff;border-color:#d8e5ff}
+.inventory-filter{display:flex;align-items:center;gap:10px;margin:12px 0;font-size:13px;font-weight:600}
+.inventory-filter select{min-width:190px;padding:9px 12px;border:1px solid #dfe5ee;border-radius:8px;background:#fff}
+@media(max-width:620px){.inventory-filter{align-items:stretch;flex-direction:column}.inventory-filter select{width:100%}}
