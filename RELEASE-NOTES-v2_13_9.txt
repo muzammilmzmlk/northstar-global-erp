@@ -1,0 +1,13 @@
+Northstar Global ERP v2.13.9
+
+Product create/edit modal improvements:
+- Replaced the tall vertically-scrolling product modal with a compact two-column form on desktop and a responsive single-column form on narrow screens.
+- The product creation form no longer asks for an opening stock date; posting uses the current application date.
+- Product edit displays the same product master fields (name, category, inventory unit, sales unit amount, purchase unit amount).
+- Product edit also shows current stock by accessible active branch, calculated from stock movements, as read-only information. Stock must be adjusted through inventory transactions, not by editing the product master.
+- Kept opening quantity and opening branch fields for new product creation only.
+- Applied matching JavaScript and styling to src/app.js, src/style.css and standalone index.html.
+
+No database schema or existing stock records were changed.
+
+Source verification: opening-date field removed from the product form; branch stock summary is read-only on edit; the standalone HTML contains the matching form and responsive CSS. Full browser visual regression still needs confirmation in the user's environment.
