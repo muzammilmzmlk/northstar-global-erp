@@ -1,0 +1,18 @@
+Northstar Global ERP v2.14.1
+
+Multi-branch opening stock at product creation:
+- The product form now lists every active branch with its own opening quantity input.
+- Enter quantities for as many branches as required; leave branches without stock at zero.
+- All quantities must be non-negative whole numbers.
+- A new authenticated PostgreSQL RPC posts one opening inventory document per selected branch within one database transaction.
+- If any branch posting fails, the RPC transaction rolls back all branch opening documents. The frontend then removes the newly created product to avoid a partially created product.
+- Each branch receives a distinct opening reference suffix; valuation uses the product purchase unit amount.
+- The product is created once and shared across all branches; no duplicate product records are created.
+
+Database migration applied: add_multi_branch_opening_stock_rpc_v2_14_1.
+- Function is SECURITY INVOKER (default), callable by authenticated users only; PUBLIC and anon execution revoked.
+- Each branch posting reuses the existing inventory_post_document workflow and its company/branch authorization and accounting logic.
+
+No existing stock or business records were changed by this release.
+
+Verification: migration applied successfully; app/standalone product form source synchronized. Full authenticated UI transaction test is still required.
