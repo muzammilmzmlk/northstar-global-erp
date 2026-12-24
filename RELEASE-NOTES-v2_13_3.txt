@@ -1,0 +1,26 @@
+Northstar Global ERP v2.13.3 — Closed-period security patch
+Date: 24 December 2026
+
+Scope
+- Additive database-only security patch; frontend application code remains at the approved v2.13.2 baseline.
+- Adds a private trigger function that blocks INSERT, UPDATE and DELETE of purchase, sales, purchase-return, sales-return and stock-transfer document lines when their parent document date belongs to a closed accounting period.
+- Installs BEFORE triggers for all three write events on all five line tables.
+- Restricts direct execution of the trigger function from PUBLIC, anon and authenticated roles.
+
+Deployment and verification
+- Migration was applied successfully to Supabase project jirhhxrxjylsumhmkerj.
+- Read-only verification confirmed all 15 trigger event bindings.
+- Current database audit confirms RLS is enabled on all 33 public tables.
+- No live products, purchases, sales, vouchers or voucher lines currently exist; therefore realistic operational workflow tests with populated business documents remain outstanding.
+- Local Node syntax check for src/app.js passed; Python syntax compilation for tests/browser-smoke.py passed.
+- No business records were changed by this release.
+
+Outstanding / limitations
+- Supabase Auth leaked-password protection remains disabled and must be enabled by a project administrator in Authentication > Settings > Password Security.
+- Authenticated browser E2E and distinct Owner/Admin/Accountant/Branch Staff session testing are not complete in this execution environment.
+- Company country_code and tax_regime are NULL. Confirm correct values before statutory use.
+- SHARJAH branch currently has vat_emirate=Dubai. Confirm the correct VAT Emirate with the owner before changing it.
+- UAE VAT201 recoverability/classification and IAS 7 cash-flow presentation require accountant sign-off.
+- Live website deployment and rendered-browser verification are not performed by this patch.
+
+Do not treat this patch as proof that all modules are production-ready.
