@@ -1,0 +1,15 @@
+Northstar Global ERP v2.14.0
+
+Global create/edit form layout:
+- Applied a consistent responsive modal design to shared create/edit forms across ERP modules.
+- Wider desktop dialog, consistent field sizing, spacing, borders and focus states.
+- Modal content scrolls with the page overlay instead of clipping inside a short nested panel; header and action buttons remain visible while scrolling.
+- Mobile layout uses full available width with compact spacing.
+- Existing product modal styling is preserved.
+
+No database or accounting logic changed.
+
+Multi-branch opening stock note:
+- Product creation currently accepts opening quantity for one selected branch at a time. To initialize the same product in multiple branches, create the product once and record a separate opening-stock transaction for each branch. A single multi-branch atomic entry form is not implemented in this release.
+
+Verification: source and standalone HTML styling synchronized; live authenticated browser visual regression not performed.
