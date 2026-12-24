@@ -1,0 +1,7 @@
+Northstar ERP v2.15.4
+
+VAT201 report fix:
+- fetchAllRows() returns a plain array. VAT201 incorrectly treated paginated purchase, sales, return and manual-adjustment results as Supabase {data,error} response objects, causing all source documents to be discarded and VAT boxes to show zero.
+- Updated VAT201 to consume returned arrays directly while preserving error handling for direct Supabase table queries.
+- src/app.js and standalone index.html are synchronized.
+- No business records or accounting entries were changed.
