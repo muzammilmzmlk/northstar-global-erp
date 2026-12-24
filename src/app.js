@@ -185,7 +185,7 @@ async function inventory(){
   return `<tr><td>${esc(x.name)}</td><td>${esc(x.categories?.name||'—')}</td><td>${esc(x.unit)}</td>${cells}<td class="amount"><strong>${total.toLocaleString()}</strong></td><td class="amount">${money(x.default_unit_amount,company.base_currency_code||'AED')}</td><td class="amount">${money(x.purchase_unit_amount,company.base_currency_code||'AED')}</td><td>${x.is_active?'Active':'Inactive'}</td><td><button class="linkbtn" data-edit-product="${x.id}">Edit</button> <button class="linkbtn" data-toggle-product="${x.id}">${x.is_active?'Deactivate':'Activate'}</button> <button class="linkbtn danger" data-delete-product="${x.id}">Delete</button></td></tr>`;
  }).join('');
  const catRows=categories.map(c=>`<tr><td>${esc(c.name)}</td><td><button class="linkbtn" data-edit-category="${c.id}">Edit</button> <button class="linkbtn danger" data-delete-category="${c.id}">Delete</button></td></tr>`).join('');
- const unitRowsHtml=inventoryUnits.map(u=>`<tr><td class="ref">${esc(u.unit_code)}</td><td>${esc(u.unit_name)}</td><td>${esc(u.symbol||'—')}</td><td>${esc(u.unit_type)}</td><td>${u.is_system?'System':'Custom'}</td><td>${u.is_active?'Active':'Inactive'}</td><td>${u.is_system?'—':`<button class="linkbtn" data-edit-unit="${u.id}">Edit</button>`}</td></tr>`).join('');
+ const unitRowsHtml=inventoryUnits.map(u=>`<tr><td class="ref">${esc(u.unit_code)}</td><td>${esc(u.unit_name)}</td><td>${esc(u.symbol||'—')}</td><td>${esc(u.unit_type)}</td><td>${u.is_system?'System':'Custom'}</td><td>${u.is_active?'Active':'Inactive'}</td><td>${u.is_system?'System unit':`<button class="linkbtn" data-edit-unit="${u.id}">Edit</button> <button class="linkbtn danger" data-delete-unit="${u.id}">Delete</button>`}</td></tr>`).join('');
  const branchCards=branchTotals.map(b=>`<div class="inventory-stock-card"><span>${esc(b.name)}</span><strong>${b.qty.toLocaleString()}</strong></div>`).join('');
  const headers=['PRODUCT','CATEGORY','UNIT',...branchList.map(b=>b.name.toUpperCase()+' QTY'),'TOTAL QTY','SALES PRICE','PURCHASE PRICE','STATUS','ACTIONS'];
  const stockPanel=panel('Stock by branch','Current on-hand quantities by branch. Total includes all active branches.',`<div class="inventory-stock-summary">${branchCards}<div class="inventory-stock-card total"><span>ALL BRANCHES TOTAL</span><strong>${grandTotal.toLocaleString()}</strong></div></div><label class="inventory-filter">Branch filter <select id="inventoryBranchFilter"><option value="all" ${selectedBranch==='all'?'selected':''}>All branches</option>${activeBranches.map(b=>`<option value="${b.id}" ${selectedBranch===b.id?'selected':''}>${esc(b.name)}</option>`).join('')}</select></label>`+table(headers,rows));
@@ -198,6 +198,18 @@ async function inventory(){
  const branchFilter=$('#inventoryBranchFilter');if(branchFilter)branchFilter.onchange=e=>{const url=new URL(location.href);url.hash='inventory?section=items&branch='+encodeURIComponent(e.target.value);history.replaceState(null,'',url);inventory()};
  document.querySelectorAll('[data-edit-product]').forEach(b=>b.onclick=()=>productForm(items.find(x=>x.id===b.dataset.editProduct),categories,inventoryUnits));
  document.querySelectorAll('[data-edit-unit]').forEach(b=>b.onclick=()=>unitForm(inventoryUnits.find(u=>u.id===b.dataset.editUnit)));
+ document.querySelectorAll('[data-delete-unit]').forEach(b=>b.onclick=async()=>{
+  const u=inventoryUnits.find(x=>x.id===b.dataset.deleteUnit);if(!u||u.is_system){toast('System units cannot be deleted.');return}
+  if(!confirm('Delete inventory unit '+u.unit_code+'? This cannot be undone.'))return;
+  try{
+   const{count,error}=await db.from('products').select('id',{count:'exact',head:true}).eq('company_id',company.id).eq('unit',u.unit_code);
+   if(error)throw error;
+   if(Number(count||0)>0)throw Error('This unit is assigned to one or more products. Change those products to another unit first; then delete it.');
+   const{error:de}=await db.from('inventory_units').delete().eq('id',u.id).eq('company_id',company.id).eq('is_system',false);
+   if(de)throw de;
+   toast('Inventory unit deleted.');await inventory();
+  }catch(e){toast(e.message||String(e))}
+ });
  document.querySelectorAll('[data-toggle-product]').forEach(b=>b.onclick=async()=>{const x=items.find(i=>i.id===b.dataset.toggleProduct);const{error}=await db.from('products').update({is_active:!x.is_active}).eq('id',x.id).eq('company_id',company.id);if(error){toast(error.message);return}await go(page)});
  document.querySelectorAll('[data-delete-product]').forEach(b=>b.onclick=async()=>{const x=items.find(i=>i.id===b.dataset.deleteProduct);if(!confirm(`Permanently delete ${x.name}? This is allowed only when it has no stock or transaction history.`))return;try{const checks=await Promise.all(['stock_movements','purchase_lines','sale_lines','purchase_return_lines','sales_return_lines','stock_transfer_lines','stock_count_lines'].map(t=>db.from(t).select('id',{count:'exact',head:true}).eq('company_id',company.id).eq('product_id',x.id)));const hit=checks.find(r=>r.error||Number(r.count||0)>0);if(hit){if(hit.error)throw hit.error;throw Error('This product has stock or transaction history. Deactivate it instead of deleting it.')}const{error}=await db.from('products').delete().eq('id',x.id).eq('company_id',company.id);if(error)throw error;toast('Product deleted.');await go(page)}catch(e){toast(e.message||String(e))}});
  document.querySelectorAll('[data-edit-category]').forEach(b=>b.onclick=()=>categoryForm(categories.find(c=>c.id===b.dataset.editCategory)));
