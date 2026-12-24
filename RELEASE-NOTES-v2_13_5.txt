@@ -1,0 +1,27 @@
+Northstar Global ERP v2.13.5 — Database access hardening
+Date: 24 December 2026
+
+Security changes
+- Removed anonymous role privileges from all existing public-schema tables and sequences.
+- Removed PUBLIC and anonymous EXECUTE grants from all public-schema functions.
+- Added default-privilege restrictions for future tables, sequences and functions created by postgres in public.
+- Explicitly revoked direct execution of eight trigger-only guard functions; PostgreSQL triggers continue to invoke them.
+- Existing authenticated application RPC grants were retained and checked.
+
+Verification
+- Supabase Security Advisor: leaked-password protection remains the only reported security warning.
+- All 33 public tables have RLS enabled.
+- All 33 public tables have at least one RLS policy.
+- Anonymous role has zero table privileges and zero function EXECUTE privileges in public schema.
+- Required authenticated RPCs for company creation, voucher save/delete, inventory posting, stock counts, transfers and membership management retain EXECUTE privileges.
+- Eight trigger-only guard functions have no direct EXECUTE grants to anon, authenticated or service_role.
+- Existing trigger definitions remain present.
+
+External Auth setting
+- Supabase leaked-password protection cannot be enabled through the available database/GitHub connection. A project administrator must enable it in Supabase Dashboard → Authentication → Settings → Password Security.
+- This is a Supabase Auth project setting, not a SQL/database migration.
+
+Not covered by this security patch
+- Real multi-user browser tests with separate Owner/Admin/Accountant/Branch Staff accounts.
+- Live GitHub Pages deployment and authenticated UI E2E.
+- Business workflow and accounting/tax sign-off.
