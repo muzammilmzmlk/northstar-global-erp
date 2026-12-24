@@ -107,3 +107,13 @@ A lightweight unauthenticated browser smoke test is available at `tests/browser-
 - Additive database migration: `database/migrations/20261224_add_company_legal_tax_contact_profile_fields_v2_13_4.sql`.
 - Fields are optional and intended to be completed by the company owner/admin. No company details are auto-filled or guessed.
 - See `RELEASE-NOTES-v2_13_4.txt` and `QA-STATUS-v2_13_4.txt`.
+
+
+## v2.13.5 — Public-schema access hardening
+- Removed anonymous privileges from public-schema tables and sequences, and removed PUBLIC/anon function execution grants.
+- Added default privilege restrictions for future public-schema objects created by postgres.
+- Revoked direct execution on trigger-only accounting/inventory guard functions while retaining their database triggers.
+- Verified all 33 public tables have RLS and policies, and anonymous access count is zero.
+- Required authenticated application RPC permissions were checked and retained.
+- Supabase Auth leaked-password protection remains a dashboard-only admin setting; enable it in Authentication → Settings → Password Security.
+- See `RELEASE-NOTES-v2_13_5.txt` and `QA-STATUS-v2_13_5.txt`.
