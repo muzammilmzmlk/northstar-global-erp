@@ -116,6 +116,14 @@ table{font-size:15px}th{font-size:13px}td{font-size:15px}.pill{font-size:13px}.m
 .inventory-filter{display:flex;align-items:center;gap:10px;margin:12px 0;font-size:13px;font-weight:600}
 .inventory-filter select{min-width:190px;padding:9px 12px;border:1px solid #dfe5ee;border-radius:8px;background:#fff}
 @media(max-width:620px){.inventory-filter{align-items:stretch;flex-direction:column}.inventory-filter select{width:100%}}
+
+
+.inventory-section-tabs{display:flex;align-items:center;gap:8px;margin:0 0 16px;padding:5px;border:1px solid #e3e9f1;border-radius:11px;background:#fff;width:max-content;max-width:100%}
+.inventory-section-tabs button{display:inline-flex;align-items:center;gap:8px;border:0;border-radius:8px;padding:10px 16px;background:transparent;color:#65748a;font:600 13px inherit;cursor:pointer}
+.inventory-section-tabs button.active{background:#eaf1ff;color:#245fca}
+.inventory-section-tabs button span{display:inline-grid;place-items:center;min-width:21px;height:21px;padding:0 6px;border-radius:20px;background:#edf1f6;color:#65748a;font-size:11px}
+.inventory-section-tabs button.active span{background:#d7e5ff;color:#245fca}
+@media(max-width:560px){.inventory-section-tabs{width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.inventory-section-tabs button{justify-content:center;padding:10px 6px}}
 </style>
 </head><body><div id="root"><div class="boot">NORTHSTAR ERP <span>Loading workspace…</span></div></div>
 <script>
@@ -289,14 +297,17 @@ async function inventory(){
  const params=new URLSearchParams((location.hash.split('?')[1]||''));
  const requestedBranch=params.get('branch')||'all';
  const selectedBranch=requestedBranch==='all'||activeBranches.some(b=>b.id===requestedBranch)?requestedBranch:'all';
+ const requestedSection=params.get('section')||'items';
+ const activeSection=['items','units','categories'].includes(requestedSection)?requestedSection:'items';
  const stockByProductBranch=new Map();
  for(const m of movements||[]){const key=m.product_id+':'+m.branch_id;stockByProductBranch.set(key,(stockByProductBranch.get(key)||0)+Number(m.quantity_delta||0))}
  const branchList=selectedBranch==='all'?activeBranches:activeBranches.filter(b=>b.id===selectedBranch);
  const branchTotals=activeBranches.map(b=>({name:b.name,qty:items.reduce((sum,x)=>sum+Number(stockByProductBranch.get(x.id+':'+b.id)||0),0)}));
  const grandTotal=branchTotals.reduce((sum,b)=>sum+b.qty,0);
- setAction('New product',()=>productForm(null,categories,inventoryUnits));
- $('#headActions').insertAdjacentHTML('beforeend',` <button class="btn secondary" id="newCategory">＋ Category</button>${canManageUnits?' <button class="btn secondary" id="newUnit">＋ Inventory unit</button>':''}`);
- $('#newCategory').onclick=()=>categoryForm();if(canManageUnits)$('#newUnit').onclick=()=>unitForm();
+ $('#headActions').innerHTML='';
+ if(activeSection==='items')setAction('New product',()=>productForm(null,categories,inventoryUnits));
+ if(activeSection==='categories')setAction('New category',()=>categoryForm());
+ if(activeSection==='units'&&canManageUnits)setAction('New inventory unit',()=>unitForm());
  const rows=items.map(x=>{
   const total=activeBranches.reduce((sum,b)=>sum+Number(stockByProductBranch.get(x.id+':'+b.id)||0),0);
   const cells=branchList.map(b=>`<td class="amount">${Number(stockByProductBranch.get(x.id+':'+b.id)||0).toLocaleString()}</td>`).join('');
@@ -307,8 +318,13 @@ async function inventory(){
  const branchCards=branchTotals.map(b=>`<div class="inventory-stock-card"><span>${esc(b.name)}</span><strong>${b.qty.toLocaleString()}</strong></div>`).join('');
  const headers=['PRODUCT','CATEGORY','UNIT',...branchList.map(b=>b.name.toUpperCase()+' QTY'),'TOTAL QTY','SALES PRICE','PURCHASE PRICE','STATUS','ACTIONS'];
  const stockPanel=panel('Stock by branch','Current on-hand quantities by branch. Total includes all active branches.',`<div class="inventory-stock-summary">${branchCards}<div class="inventory-stock-card total"><span>ALL BRANCHES TOTAL</span><strong>${grandTotal.toLocaleString()}</strong></div></div><label class="inventory-filter">Branch filter <select id="inventoryBranchFilter"><option value="all" ${selectedBranch==='all'?'selected':''}>All branches</option>${activeBranches.map(b=>`<option value="${b.id}" ${selectedBranch===b.id?'selected':''}>${esc(b.name)}</option>`).join('')}</select></label>`+table(headers,rows));
- $('#view').innerHTML=stockPanel+panel('Inventory units','Standard units are included. Add company-specific units when your stock requires a unit not listed here.',table(['CODE','UNIT NAME','SYMBOL','TYPE','SOURCE','STATUS','ACTIONS'],unitRowsHtml))+panel('Product categories','Company-specific product categories',table(['CATEGORY','ACTIONS'],catRows));
- $('#inventoryBranchFilter').onchange=e=>{const url=new URL(location.href);url.hash='inventory?branch='+encodeURIComponent(e.target.value);history.replaceState(null,'',url);inventory()};
+ const sectionTabs=`<div class="inventory-section-tabs" role="tablist" aria-label="Inventory sections"><button type="button" role="tab" aria-selected="${activeSection==='items'}" class="${activeSection==='items'?'active':''}" data-inventory-section="items">Items <span>${items.length}</span></button><button type="button" role="tab" aria-selected="${activeSection==='units'}" class="${activeSection==='units'?'active':''}" data-inventory-section="units">Units <span>${inventoryUnits.length}</span></button><button type="button" role="tab" aria-selected="${activeSection==='categories'}" class="${activeSection==='categories'?'active':''}" data-inventory-section="categories">Categories <span>${categories.length}</span></button></div>`;
+ const itemsPanel=stockPanel;
+ const unitsPanel=panel('Inventory units','Standard units are included. Add company-specific units when your stock requires a unit not listed here.',table(['CODE','UNIT NAME','SYMBOL','TYPE','SOURCE','STATUS','ACTIONS'],unitRowsHtml));
+ const categoriesPanel=panel('Product categories','Company-specific product categories',table(['CATEGORY','ACTIONS'],catRows));
+ $('#view').innerHTML=sectionTabs+(activeSection==='items'?itemsPanel:activeSection==='units'?unitsPanel:categoriesPanel);
+ document.querySelectorAll('[data-inventory-section]').forEach(btn=>btn.onclick=()=>{const url=new URL(location.href);url.hash='inventory?section='+btn.dataset.inventorySection+(selectedBranch!=='all'?'&branch='+encodeURIComponent(selectedBranch):'');history.replaceState(null,'',url);inventory()});
+ const branchFilter=$('#inventoryBranchFilter');if(branchFilter)branchFilter.onchange=e=>{const url=new URL(location.href);url.hash='inventory?section=items&branch='+encodeURIComponent(e.target.value);history.replaceState(null,'',url);inventory()};
  document.querySelectorAll('[data-edit-product]').forEach(b=>b.onclick=()=>productForm(items.find(x=>x.id===b.dataset.editProduct),categories,inventoryUnits));
  document.querySelectorAll('[data-edit-unit]').forEach(b=>b.onclick=()=>unitForm(inventoryUnits.find(u=>u.id===b.dataset.editUnit)));
  document.querySelectorAll('[data-toggle-product]').forEach(b=>b.onclick=async()=>{const x=items.find(i=>i.id===b.dataset.toggleProduct);const{error}=await db.from('products').update({is_active:!x.is_active}).eq('id',x.id).eq('company_id',company.id);if(error){toast(error.message);return}await go(page)});
