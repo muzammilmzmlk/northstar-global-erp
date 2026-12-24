@@ -1,0 +1,16 @@
+Northstar Global ERP v2.13.7
+
+Inventory product creation:
+- Added an Opening quantity field when creating a new product.
+- Added branch selection and opening stock date. A branch is required when opening quantity is greater than zero.
+- Opening quantity accepts whole numbers only and cannot be negative, matching the ERP inventory quantity rule.
+- Opening stock is posted through the existing authenticated inventory opening-document workflow, creating the stock movement and corresponding opening inventory journal entry.
+- Opening stock valuation uses the Purchase unit amount entered in the product form.
+- Editing an existing product does not create or change stock quantities.
+- If opening-stock posting fails after product creation, the newly created product is removed to avoid leaving a half-created item.
+
+No schema migration was needed; the existing opening inventory posting workflow is reused.
+
+Verification note:
+- Confirmed the connected database exposes the 13-argument inventory_post_document RPC used by the form and its existing opening-stock path.
+- Full authenticated browser test of product creation and posting remains to be performed in the user's test workspace.
