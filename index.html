@@ -81,6 +81,21 @@ table{font-size:15px}th{font-size:13px}td{font-size:15px}.pill{font-size:13px}.m
 .modal.product-modal .modalactions{margin-top:14px}
 @media(max-width:620px){.modal.product-modal{width:100%;padding:17px}.product-form-grid{grid-template-columns:1fr;gap:0}.product-form-grid .product-name-field,.product-form-grid .product-notice,.product-form-grid .product-stock-summary{grid-column:1}.product-stock-grid{grid-template-columns:1fr 1fr}}
 @media(max-height:720px){.modalback:has(.product-modal){align-items:start}.modal.product-modal{padding:14px 18px}.product-form-grid>label{margin:4px 0}.product-form-grid>label input,.product-form-grid>label select{padding:8px 10px}.modal.product-modal .modalactions{margin-top:8px}}
+
+
+/* Consistent create/edit entry modal system across all ERP modules. */
+.modalback:not(:has(.product-modal)){display:block;overflow-y:auto;overscroll-behavior:contain;padding:20px 14px}
+.modal:not(.product-modal){width:min(900px,calc(100vw - 28px));max-height:none;height:auto;overflow:visible;margin:0 auto;padding:22px 24px}
+.modal:not(.product-modal)>label{display:block;margin:8px 0 12px;font-size:14px;line-height:1.4}
+.modal:not(.product-modal)>label input:not([type=checkbox]),.modal:not(.product-modal)>label select,.modal:not(.product-modal)>label textarea{width:100%;min-height:42px;padding:10px 12px;margin-top:6px;border:1px solid #dfe5ee;border-radius:8px;font:14px 'DM Sans';color:#1c2b44;background:#fff}
+.modal:not(.product-modal)>label textarea{min-height:84px;resize:vertical}
+.modal:not(.product-modal) .panelhead{position:sticky;top:-22px;z-index:2;background:#fff;padding:0 0 12px;margin:0 0 10px;border-bottom:1px solid #edf0f4}
+.modal:not(.product-modal) .modalactions{position:sticky;bottom:-22px;z-index:2;background:#fff;padding:12px 0 0;margin-top:16px;border-top:1px solid #edf0f4}
+.modal:not(.product-modal) .linegrid,.modal:not(.product-modal) .doc-line,.modal:not(.product-modal) .journal-line,.modal:not(.product-modal) .return-line,.modal:not(.product-modal) .transfer-line,.modal:not(.product-modal) .notice,.modal:not(.product-modal) .tablewrap{max-width:100%}
+.modal:not(.product-modal) .linegrid{margin:10px 0}
+.modal:not(.product-modal) input:focus,.modal:not(.product-modal) select:focus,.modal:not(.product-modal) textarea:focus{outline:2px solid #cfe0ff;border-color:#6e9cf0}
+@media(max-width:620px){.modalback:not(:has(.product-modal)){padding:8px}.modal:not(.product-modal){width:100%;padding:16px}.modal:not(.product-modal) .panelhead{top:-16px}.modal:not(.product-modal) .modalactions{bottom:-16px}.modal:not(.product-modal)>label{margin:7px 0 10px}}
+@media(max-height:650px){.modalback:not(:has(.product-modal)){padding-top:8px;padding-bottom:8px}.modal:not(.product-modal){padding-top:14px;padding-bottom:14px}.modal:not(.product-modal) .panelhead{top:-14px}.modal:not(.product-modal) .modalactions{bottom:-14px}}
 </style>
 </head><body><div id="root"><div class="boot">NORTHSTAR ERP <span>Loading workspace…</span></div></div>
 <script>
