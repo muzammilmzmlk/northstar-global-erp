@@ -1,0 +1,28 @@
+Northstar Global ERP — QA status (24 Dec 2026)
+
+PASS
+- Supabase advisor scan completed: one Security WARNING remains (leaked-password protection disabled); no Health findings; performance findings are INFO-level (unused indexes and archived backup tables without primary keys).
+- RLS enabled on all 33 public tables.
+- Closed-period line guard trigger bindings verified: INSERT, UPDATE and DELETE on purchase_lines, sale_lines, purchase_return_lines, sales_return_lines and stock_transfer_lines (15 event bindings).
+- Existing parent-document period guards remain present for purchases, sales, purchase returns, sales returns, stock transfers and stock counts.
+- Local node --check src/app.js passed.
+- Python py_compile tests/browser-smoke.py passed.
+- Database currently contains one company, two branches, one open FY2027 period, and zero products/purchases/sales/vouchers/voucher lines.
+
+NOT YET VERIFIED
+- Real authenticated negative/positive line-write test against a closed-period source document (no live source documents exist).
+- Owner/Admin/Accountant/Branch Staff browser-session permissions and cross-branch denial.
+- Full authenticated browser E2E, live rendered UI and deployment.
+- Populated end-to-end accounting, VAT and inventory flows.
+- Accountant sign-off for VAT201 and IAS 7 classifications.
+
+MANUAL ADMIN ACTION
+- Enable Supabase Auth leaked-password protection in Authentication > Settings > Password Security.
+
+OWNER CONFIRMATION REQUIRED
+- Company country_code and tax_regime are unset.
+- SHARJAH branch is currently mapped to VAT Emirate Dubai; confirm before changing.
+
+Safety
+- No business data was modified during these checks.
+- v2.13.2 frontend baseline was not changed.
