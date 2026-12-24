@@ -276,22 +276,37 @@ async function auditLog(){
  $('#view').innerHTML=panel('Accounting & source-document audit history','Read-only accounting voucher, period and (where your role permits) inventory source-document audit history.',table(['DATE & TIME','TABLE','RECORD','ACTION','USER','CHANGE SUMMARY'],rows.slice(0,500).map(x=>`<tr><td>${esc(new Date(x.date).toLocaleString())}</td><td>${esc(x.table)}</td><td class="ref">${esc(x.record)}</td><td><span class="pill">${esc(x.action)}</span></td><td>${esc(x.user||'System')}</td><td>${esc(x.summary)}</td></tr>`).join('')))
 }
 async function inventory(){
- const [{data,error},{data:cats,error:ce},{data:unitRows,error:ue}]=await Promise.all([
+ const [{data,error},{data:cats,error:ce},{data:unitRows,error:ue},{data:movements,error:me}]=await Promise.all([
   db.from('products').select('id,name,category_id,unit,default_unit_amount,purchase_unit_amount,is_active,categories(name)').eq('company_id',company.id).order('name'),
   db.from('categories').select('id,name').eq('company_id',company.id).order('name'),
-  db.from('inventory_units').select('id,unit_code,unit_name,symbol,unit_type,is_system,is_active').eq('company_id',company.id).order('unit_code')
- ]);if(error)throw error;if(ce)throw ce;if(ue)throw ue;
- const categories=cats||[],items=data||[];inventoryUnits=unitRows||[];const canManageUnits=['owner','admin'].includes(profile?.role);
- setAction('New product',()=>productForm(null,categories,inventoryUnits));
- $('#headActions').insertAdjacentHTML('beforeend',` <button class="btn secondary" id="newCategory">＋ Category</button>${canManageUnits?' <button class="btn secondary" id="newUnit">＋ Inventory unit</button>':''}`);$('#newCategory').onclick=()=>categoryForm();if(canManageUnits)$('#newUnit').onclick=()=>unitForm();
+  db.from('inventory_units').select('id,unit_code,unit_name,symbol,unit_type,is_system,is_active').eq('company_id',company.id).order('unit_code'),
+  db.from('stock_movements').select('product_id,branch_id,quantity_delta').eq('company_id',company.id)
+ ]);
+ if(error)throw error;if(ce)throw ce;if(ue)throw ue;if(me)throw me;
+ const categories=cats||[],items=data||[];inventoryUnits=unitRows||[];
+ const canManageUnits=['owner','admin'].includes(profile?.role);
+ const activeBranches=branches.filter(b=>b.is_active);
+ const params=new URLSearchParams((location.hash.split('?')[1]||''));
+ const requestedBranch=params.get('branch')||'all';
+ const selectedBranch=requestedBranch==='all'||activeBranches.some(b=>b.id===requestedBranch)?requestedBranch:'all';
+ const stockByProductBranch=new Map();
+ for(const m of movements||[]){const key=m.product_id+':'+m.branch_id;stockByProductBranch.set(key,(stockByProductBranch.get(key)||0)+Number(m.quantity_delta||0))}
  const branchList=selectedBranch==='all'?activeBranches:activeBranches.filter(b=>b.id===selectedBranch);
  const branchTotals=activeBranches.map(b=>({name:b.name,qty:items.reduce((sum,x)=>sum+Number(stockByProductBranch.get(x.id+':'+b.id)||0),0)}));
  const grandTotal=branchTotals.reduce((sum,b)=>sum+b.qty,0);
- const rows=items.map(x=>{const total=activeBranches.reduce((sum,b)=>sum+Number(stockByProductBranch.get(x.id+':'+b.id)||0),0);const branchCells=branchList.map(b=>`<td class="amount">${Number(stockByProductBranch.get(x.id+':'+b.id)||0).toLocaleString()}</td>`).join('');return `<tr><td>${esc(x.name)}</td><td>${esc(x.categories?.name||'—')}</td><td>${esc(x.unit)}</td>${branchCells}<td class="amount"><strong>${total.toLocaleString()}</strong></td><td class="amount">${money(x.default_unit_amount,company.base_currency_code||'AED')}</td><td class="amount">${money(x.purchase_unit_amount,company.base_currency_code||'AED')}</td><td>${x.is_active?'Active':'Inactive'}</td><td><button class="linkbtn" data-edit-product="${x.id}">Edit</button> <button class="linkbtn" data-toggle-product="${x.id}">${x.is_active?'Deactivate':'Activate'}</button> <button class="linkbtn danger" data-delete-product="${x.id}">Delete</button></td></tr>`}).join('');
+ setAction('New product',()=>productForm(null,categories,inventoryUnits));
+ $('#headActions').insertAdjacentHTML('beforeend',` <button class="btn secondary" id="newCategory">＋ Category</button>${canManageUnits?' <button class="btn secondary" id="newUnit">＋ Inventory unit</button>':''}`);
+ $('#newCategory').onclick=()=>categoryForm();if(canManageUnits)$('#newUnit').onclick=()=>unitForm();
+ const rows=items.map(x=>{
+  const total=activeBranches.reduce((sum,b)=>sum+Number(stockByProductBranch.get(x.id+':'+b.id)||0),0);
+  const cells=branchList.map(b=>`<td class="amount">${Number(stockByProductBranch.get(x.id+':'+b.id)||0).toLocaleString()}</td>`).join('');
+  return `<tr><td>${esc(x.name)}</td><td>${esc(x.categories?.name||'—')}</td><td>${esc(x.unit)}</td>${cells}<td class="amount"><strong>${total.toLocaleString()}</strong></td><td class="amount">${money(x.default_unit_amount,company.base_currency_code||'AED')}</td><td class="amount">${money(x.purchase_unit_amount,company.base_currency_code||'AED')}</td><td>${x.is_active?'Active':'Inactive'}</td><td><button class="linkbtn" data-edit-product="${x.id}">Edit</button> <button class="linkbtn" data-toggle-product="${x.id}">${x.is_active?'Deactivate':'Activate'}</button> <button class="linkbtn danger" data-delete-product="${x.id}">Delete</button></td></tr>`;
+ }).join('');
  const catRows=categories.map(c=>`<tr><td>${esc(c.name)}</td><td><button class="linkbtn" data-edit-category="${c.id}">Edit</button> <button class="linkbtn danger" data-delete-category="${c.id}">Delete</button></td></tr>`).join('');
  const unitRowsHtml=inventoryUnits.map(u=>`<tr><td class="ref">${esc(u.unit_code)}</td><td>${esc(u.unit_name)}</td><td>${esc(u.symbol||'—')}</td><td>${esc(u.unit_type)}</td><td>${u.is_system?'System':'Custom'}</td><td>${u.is_active?'Active':'Inactive'}</td><td>${u.is_system?'—':`<button class="linkbtn" data-edit-unit="${u.id}">Edit</button>`}</td></tr>`).join('');
  const branchCards=branchTotals.map(b=>`<div class="inventory-stock-card"><span>${esc(b.name)}</span><strong>${b.qty.toLocaleString()}</strong></div>`).join('');
- const stockPanel=panel('Stock by branch','Current on-hand quantities by branch. Total includes all active branches.',`<div class="inventory-stock-summary">${branchCards}<div class="inventory-stock-card total"><span>ALL BRANCHES TOTAL</span><strong>${grandTotal.toLocaleString()}</strong></div></div><label class="inventory-filter">Branch filter <select id="inventoryBranchFilter"><option value="all" ${selectedBranch==='all'?'selected':''}>All branches</option>${activeBranches.map(b=>`<option value="${b.id}" ${selectedBranch===b.id?'selected':''}>${esc(b.name)}</option>`).join('')}</select></label>`+table(['PRODUCT','CATEGORY','UNIT',...branchList.map(b=>b.name.toUpperCase()+' QTY'),'TOTAL QTY','SALES PRICE','PURCHASE PRICE','STATUS','ACTIONS'],rows));
+ const headers=['PRODUCT','CATEGORY','UNIT',...branchList.map(b=>b.name.toUpperCase()+' QTY'),'TOTAL QTY','SALES PRICE','PURCHASE PRICE','STATUS','ACTIONS'];
+ const stockPanel=panel('Stock by branch','Current on-hand quantities by branch. Total includes all active branches.',`<div class="inventory-stock-summary">${branchCards}<div class="inventory-stock-card total"><span>ALL BRANCHES TOTAL</span><strong>${grandTotal.toLocaleString()}</strong></div></div><label class="inventory-filter">Branch filter <select id="inventoryBranchFilter"><option value="all" ${selectedBranch==='all'?'selected':''}>All branches</option>${activeBranches.map(b=>`<option value="${b.id}" ${selectedBranch===b.id?'selected':''}>${esc(b.name)}</option>`).join('')}</select></label>`+table(headers,rows));
  $('#view').innerHTML=stockPanel+panel('Inventory units','Standard units are included. Add company-specific units when your stock requires a unit not listed here.',table(['CODE','UNIT NAME','SYMBOL','TYPE','SOURCE','STATUS','ACTIONS'],unitRowsHtml))+panel('Product categories','Company-specific product categories',table(['CATEGORY','ACTIONS'],catRows));
  $('#inventoryBranchFilter').onchange=e=>{const url=new URL(location.href);url.hash='inventory?branch='+encodeURIComponent(e.target.value);history.replaceState(null,'',url);inventory()};
  document.querySelectorAll('[data-edit-product]').forEach(b=>b.onclick=()=>productForm(items.find(x=>x.id===b.dataset.editProduct),categories,inventoryUnits));
