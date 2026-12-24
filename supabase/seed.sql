@@ -1,0 +1,3 @@
+-- Northstar ERP local development seed.
+-- Intentionally contains no production company, user, financial, or inventory data.
+-- Add synthetic test fixtures only after the schema baseline has been reviewed.
