@@ -1,0 +1,28 @@
+Northstar Global ERP v2.13.5 — QA status
+Date: 24 December 2026
+
+PASS
+- v2.13.4 company legal/tax profile migration and source checks retained.
+- v2.13.5 database access-hardening migration applied successfully.
+- All 33 public base tables have RLS enabled.
+- All 33 public base tables have at least one RLS policy.
+- Anonymous role has zero table privileges on public-schema tables.
+- Anonymous role has zero EXECUTE privileges on public-schema functions.
+- PUBLIC and anon EXECUTE grants removed from all public-schema functions.
+- Default privileges for postgres-created public-schema tables, sequences and functions hardened against anon/PUBLIC access.
+- Eight trigger-only accounting/inventory guard functions have no direct execution grants; associated triggers remain installed.
+- Authenticated application RPCs for company creation, accounting voucher save/delete, inventory document posting, returns, stock counts, transfers and membership management retain required EXECUTE grants.
+- Supabase Security Advisor now reports only leaked-password protection disabled.
+- No business transaction or company profile data was modified by this security patch.
+
+EXTERNAL ADMIN SETTING
+- Leaked Password Protection remains disabled. It must be enabled by a project administrator in Supabase Dashboard → Authentication → Settings → Password Security. The available connection has no Auth project-settings write action.
+
+NOT VERIFIED
+- Separate real-user Owner/Admin/Accountant/Branch Staff browser sessions and cross-branch denial tests.
+- Full authenticated browser E2E and live website deployment.
+- Populated end-to-end accounting/inventory tests (the active workspace has no operational transaction data).
+- Accountant sign-off for statutory VAT201 and IAS 7 classifications.
+- Invoice/print templates showing the newly added legal company profile fields.
+
+This QA record reports only tests actually run. It is not a claim of complete production certification.
